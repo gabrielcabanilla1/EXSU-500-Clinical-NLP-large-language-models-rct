@@ -15,6 +15,8 @@
 - **Output:** one probability per class (BACKGROUND, OBJECTIVE, METHODS, RESULTS, CONCLUSIONS); the
   predicted class is the most probable one.
 - **Developed by:** EXSU 500 team (McGill University, Fall 2026) as a course project.
+- **Weights and demo:** the weights (≈420 MB) are not in the GitHub repository. They are published in the
+  `model/` folder of the public course-prototype interface: https://huggingface.co/spaces/Gabrielcabanilla/exsu500-rct-sentence-roles
 
 ## Intended use
 

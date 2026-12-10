@@ -11,22 +11,21 @@ the code and to the writing; the roles establish who is answerable for each area
 
 | Member | Roles (CRediT taxonomy) |
 |---|---|
-| Gabriel Cabanilla | Conceptualization (choice of dataset); Software (03c PubMedBERT; shared data preparation and evaluation code; 01, 04 and 05); Validation (review and standardisation of 03a and 03b); Writing – review & editing |
-| Neda Oghbaei | Investigation (literature review); Software (03b logistic regression); Writing – original draft; Writing – review & editing |
-| Nyah Woller-Li | Project administration (team coordination); Software (03a position baseline); Writing – review & editing |
+| Gabriel Cabanilla | Conceptualization (choice of dataset); Software (03c PubMedBERT; shared data preparation and evaluation code; 01, 04, 05 and 06; interface and 07); Validation (review and standardisation of 03a and 03b); Writing – review & editing |
+| Neda Oghbaei | Investigation (literature review; second reviewer in the error analysis); Software (03b logistic regression); Writing – original draft; Writing – review & editing |
+| Nyah Woller-Li | Project administration (team coordination); Investigation (third reviewer in the error analysis); Software (03a position baseline); Writing – review & editing |
 
 All three members prepared and recorded the presentation video.
 
 ## Use of Generative AI statement
 
-Claude (Anthropic) was the only generative AI tool used in this project. It was used to brainstorm ideas, 
-to guide the coding process for the model notebooks, to help identify relevant literature, and to correct 
-grammar in the manuscript. Every source it suggested was located and checked against the original publication 
-before being cited. All code was written or reviewed, run and validated by the team, and the reported results 
-come from our own experiments. The study design, analysis, interpretation and final text are the authors’ own, 
-and the authors take full responsibility for the content of this paper.
-
-_N. Oghbaei: state your own use of generative AI here, or "N. Oghbaei did not use generative AI."_
+Claude (Anthropic) was the only generative AI tool used in this project, and all three members used it. It
+was used to brainstorm ideas; to help identify relevant literature and to revise the structure and 
+grammar of the midterm report and the manuscript.
+Every source it suggested was located and checked against the original publication before being cited. All
+code was reviewed, run and validated by the team, and the reported results come from our own experiments.
+The study design, interpretation and final text are the authors' own, and the authors take full
+responsibility for the content.
 
 Disclosure on the test split: while checking code with the assistant, test-split scores were computed
 outside the planned single evaluation (once on the "@" version of the data while verifying a reference
