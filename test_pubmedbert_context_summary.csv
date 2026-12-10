@@ -1,0 +1,2 @@
+run,model,input,split,abstracts,sentences,decision_rule,accuracy,macro_f1,macro_f1_ci95_lower,macro_f1_ci95_upper,weighted_f1,macro_auroc,macro_auprc,macro_sensitivity,macro_specificity,fit_seconds,hardware,seed,n_bootstrap,settings
+pubmedbert_context,PubMedBERT (sentence + context),frozen after validation,test,2500,30135,argmax,0.9303135888501742,0.8861109608412872,0.8799227649313708,0.892640567040076,0.9295350049917133,0.990386134198771,0.9353000791838223,0.8830925893939028,0.9827433891669836,0.0,frozen model,42,2000,{}

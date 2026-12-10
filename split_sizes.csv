@@ -1,0 +1,4 @@
+,abstracts,sentences,sentences per abstract (mean)
+train,15000.0,180040.0,12.0
+dev,2500.0,30212.0,12.08
+test,2500.0,30135.0,12.05

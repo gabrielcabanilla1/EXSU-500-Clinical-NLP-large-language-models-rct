@@ -1,0 +1,2 @@
+run,model,input,split,abstracts,sentences,decision_rule,accuracy,macro_f1,macro_f1_ci95_lower,macro_f1_ci95_upper,weighted_f1,macro_auroc,macro_auprc,macro_sensitivity,macro_specificity,fit_seconds,hardware,seed,n_bootstrap,settings
+position_baseline,Position baseline (20 bins),position only,dev,2500,30212,argmax,0.6923407917383821,0.6087848168394935,0.6029408901722725,0.6146690285852336,0.6755911293270909,0.9157578509286658,0.6251776129899167,0.618753730701426,0.9166541477539731,0.0,CPU (8 cores),42,2000,"{""n_bins"": 20, ""bins_tried"": [5, 10, 20], ""smoothing"": 1}"

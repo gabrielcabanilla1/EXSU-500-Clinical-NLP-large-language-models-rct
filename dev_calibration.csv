@@ -1,0 +1,6 @@
+run,model,expected_calibration_error
+position_baseline,Position baseline,0.007222335917395526
+logreg_text,Logistic regression (sentence),0.012757049335692978
+logreg_context,Logistic regression (sentence + context),0.014243056980921149
+pubmedbert_text,PubMedBERT (sentence),0.017476400265026983
+pubmedbert_context,PubMedBERT (sentence + context),0.027928062638557228

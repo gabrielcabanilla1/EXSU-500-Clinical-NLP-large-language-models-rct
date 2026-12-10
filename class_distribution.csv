@@ -1,0 +1,8 @@
+,sentences,sentences,sentences,percent,percent,percent
+,train,dev,test,train,dev,test
+label,,,,,,
+BACKGROUND,21727,3449,3621,12.1,11.4,12.0
+OBJECTIVE,13839,2376,2333,7.7,7.9,7.7
+METHODS,59353,9964,9897,33.0,33.0,32.8
+RESULTS,57953,9841,9713,32.2,32.6,32.2
+CONCLUSIONS,27168,4582,4571,15.1,15.2,15.2

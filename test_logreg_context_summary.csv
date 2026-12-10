@@ -1,0 +1,2 @@
+run,model,input,split,abstracts,sentences,decision_rule,accuracy,macro_f1,macro_f1_ci95_lower,macro_f1_ci95_upper,weighted_f1,macro_auroc,macro_auprc,macro_sensitivity,macro_specificity,fit_seconds,hardware,seed,n_bootstrap,settings
+logreg_context,Logistic regression (sentence + context),frozen after validation,test,2500,30135,argmax,0.8955367512858802,0.8467170937346639,0.8402929131381841,0.8529921895307856,0.8941755551911295,0.984069391698364,0.9042735916468437,0.8412457188142056,0.9731677439778229,0.0,frozen model,42,2000,{}
