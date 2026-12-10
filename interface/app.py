@@ -21,10 +21,11 @@ TOP_WORDS = 3
 REPOSITORY_URL = 'https://github.com/gabrielcabanilla1/EXSU-500-Clinical-NLP-large-language-models-rct'
 
 NOTICE = (
-    '<div style="border:3px solid #b42318;background:#fef3f2;color:#7a271a;padding:12px 16px;'
-    'border-radius:8px;font-size:1.05em;">'
-    '<strong>Course prototype for research and educational purposes only.</strong> '
-    'This tool is <strong>not a medical device</strong> and is <strong>not for clinical use</strong>. '
+    '<div class="prototype-notice" style="border:3px solid #b42318;background:#fef3f2;color:#7a271a;'
+    'padding:12px 16px;border-radius:8px;font-size:1.05em;">'
+    '<strong style="color:#7a271a;">Course prototype for research and educational purposes only.</strong> '
+    'This tool is <strong style="color:#7a271a;">not a medical device</strong> and is '
+    '<strong style="color:#7a271a;">not for clinical use</strong>. '
     'Do not use its output to make decisions about patients or treatments.</div>'
 )
 
@@ -234,9 +235,39 @@ EXAMPLES = [
     'CONCLUSIONS: Text-message reminders improved adherence but did not reduce missed school days.',
 ]
 
-CSS = ('#notice-bar {position: fixed; left: 0; right: 0; bottom: 0; z-index: 1000; margin: 0;} '
+CSS = ('.prototype-notice, .prototype-notice * {color: #7a271a !important;} '
+       '#notice-bar {position: fixed; left: 0; right: 0; bottom: 0; z-index: 1000; margin: 0;} '
        '#notice-bar > div {border-radius: 0; margin: 0;} '
        '.gradio-container {padding-bottom: 90px !important;}')
+
+PIN_NOTICE_JS = """
+() => {
+  if (window.self === window.top) return;
+  let pinned = false;
+  const pin = () => {
+    const resizer = window.parentIFrame;
+    if (pinned || !resizer || typeof resizer.getPageInfo !== 'function') return pinned;
+    pinned = true;
+    resizer.getPageInfo((page) => {
+      const bar = document.getElementById('notice-bar');
+      if (!bar || !page) return;
+      const visibleBottom = page.scrollTop + (page.windowHeight || page.clientHeight) - page.offsetTop;
+      const top = Math.max(0, Math.min(visibleBottom, window.innerHeight) - bar.offsetHeight);
+      bar.style.top = top + 'px';
+      bar.style.bottom = 'auto';
+    });
+    return true;
+  };
+  if (!pin()) {
+    window.addEventListener('gradio:iframe-resizer-ready', pin);
+    let tries = 0;
+    const timer = setInterval(() => {
+      tries += 1;
+      if (pin() || tries > 120) clearInterval(timer);
+    }, 500);
+  }
+}
+"""
 
 COLOURS = {'BACKGROUND': '#9e9e9e', 'OBJECTIVE': '#f4a261', 'METHODS': '#2a9d8f', 'RESULTS': '#457b9d',
            'CONCLUSIONS': '#8e6bbf'}
@@ -308,4 +339,4 @@ with gr.Blocks(title='Sentence roles in RCT abstracts (course prototype)') as de
                            outputs=[probabilities, heatmap])
 
 if __name__ == '__main__':
-    demo.queue(max_size=20).launch(css=CSS)
+    demo.queue(max_size=20).launch(css=CSS, js=PIN_NOTICE_JS)
