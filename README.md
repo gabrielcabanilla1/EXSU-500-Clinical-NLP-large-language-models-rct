@@ -5,6 +5,8 @@ Team project on clinical natural language processing.
 
 > **Course prototype. Not for clinical use.**
 
+**Interface:** [public demo on Hugging Face Spaces](https://huggingface.co/spaces/Gabrielcabanilla/exsu500-rct-sentence-roles) (see [Interface](#interface)).
+
 ## Team
 
 | Member | GitHub | Accountable role | Main code contribution |
@@ -82,8 +84,12 @@ notebooks/
   03c_pubmedbert.ipynb           deep learning model (both versions in one run, GPU)
   04_model_comparison.ipynb      validation comparison, paired bootstrap, figures, calibration
   05_final_test.ipynb            single evaluation of the frozen models on the test split
-  02b_prepare_200k_filtered.ipynb   supplementary: larger training set from PubMed 200k RCT
-  03d_pubmedbert_200k.ipynb         supplementary: PubMedBERT trained on that larger set
+  06_number_masking.ipynb        robustness check: numbers replaced by @ (validation only, GPU)
+  07_deploy_interface.ipynb      uploads the interface and the trained model to Hugging Face Spaces
+interface/
+  app.py                         Gradio interface running the fine-tuned PubMedBERT with context
+  requirements.txt               packages of the Hugging Face Space
+  README.md                      configuration and notice of the Hugging Face Space
 results/                         tables (.csv) and figures (.png) only; no data, no text of abstracts
 MODEL_CARD.md                    model card of the best model
 CONTRIBUTIONS.md                 CRediT statement and Use of Generative AI statement
@@ -92,7 +98,8 @@ LICENSE                          MIT (code only)
 ```
 
 Not committed: the dataset, the prepared CSV files, model weights (PubMedBERT ≈ 420 MB) and prediction
-files. They are written to Google Drive (`MyDrive/exsu_project/`).
+files. They are written to Google Drive (`MyDrive/exsu_project/`). The fine-tuned PubMedBERT (context)
+weights are published with the interface, in the `model/` folder of the [Hugging Face Space](https://huggingface.co/spaces/Gabrielcabanilla/exsu500-rct-sentence-roles).
 
 ## How to reproduce
 
@@ -108,16 +115,12 @@ the account that runs them. Run them **in this order, with the same Google accou
 | 5 | `03c_pubmedbert` (trains and evaluates both versions in one run) | GPU (L4) | 1–2 h |
 | 6 | `04_model_comparison` | CPU | 1 min |
 | 7 | `05_final_test` (once, at the very end) | GPU | 5 min |
+| 8 | `06_number_masking` (optional robustness check; never loads the test split) | GPU (L4) | 1 h |
+| 9 | `07_deploy_interface` (optional; asks for a Hugging Face token with write access) | CPU | 15 min |
 
 `03c` skips any version whose trained model is already in Drive, so if Colab disconnects, running it again
 continues where it stopped (set `RETRAIN = True` to train again from scratch).
 Seeds are fixed (42); PubMedBERT results can still vary slightly between GPU runs.
-
-**Supplementary experiment (not part of the main comparison).** `02b` builds a larger training set from
-PubMed 200k RCT after removing every abstract of our validation and test splits (4,862 abstracts), and `03d`
-trains PubMedBERT with context on it (one epoch, about 2.15 million sentences). On the same validation split
-it reached macro-F1 0.898 (accuracy 0.940), against 0.885 when trained on PubMed 20k RCT. It was evaluated
-with its own script, without bootstrap intervals, and never on the test split.
 
 ## Results
 
@@ -175,6 +178,40 @@ Paired differences in macro-F1 on validation (bootstrap over the same resampled 
 F1 by class, best model (PubMedBERT + context): BACKGROUND 0.812, OBJECTIVE 0.701, METHODS 0.974,
 RESULTS 0.970, CONCLUSIONS 0.968.
 
+### Robustness: numbers replaced by @ (validation split)
+
+`06_number_masking` retrains three models on the version of the dataset in which every number is replaced
+by "@" (`PubMed_20k_RCT_numbers_replaced_with_at_sign`: same abstracts, splits and labels) and compares
+them with the original runs on the validation split. Before masking, 52.1% of validation sentences
+contained a number (RESULTS 74.7%, METHODS 57.5%, the other three classes 25–28%).
+
+| Model | Input | Macro-F1, numbers kept | Macro-F1, numbers replaced by @ | Paired difference (95% CI) |
+|---|---|---|---|---|
+| Logistic regression (C = 4) | sentence | 0.7702 | 0.7697 | −0.0005 (−0.0028 to 0.0017) |
+| Logistic regression (C = 4) | sentence + context | 0.8519 | 0.8524 | +0.0005 (−0.0015 to 0.0025) |
+| PubMedBERT (epoch 2) | sentence + context | 0.8850 | 0.8864 | +0.0014 (−0.0017 to 0.0045) |
+
+No interval excludes zero, and no class F1 changes by more than 0.012. The TF-IDF tokenizer drops the
+"@" symbol, so for the logistic regression masking amounts to removing the numbers.
+
+### Error analysis: 50 BACKGROUND–OBJECTIVE confusions (validation split)
+
+A random sample (seed 42) of 25 OBJECTIVE → BACKGROUND and 25 BACKGROUND → OBJECTIVE errors of the best
+model was coded by three reviewers working independently: Claude (Anthropic) first, then N. Oghbaei and
+N. Woller-Li, each without seeing the other codes. The final code of each case is the majority of the
+three. Codes and notes are in `results/error_review_50.csv` (no abstract text).
+
+| Category | Meaning | Final codes (95% CI) |
+|---|---|---|
+| A Heading convention | The sentence does what the predicted label says; the reference label follows the heading the authors chose | 32 (64%; 50–76%) |
+| B Mixed or unclear role | Either label is defensible | 1 (2%; 0–10%) |
+| C Model error | The reference label fits what the sentence does | 16 (32%; 21–46%) |
+| D Corpus artefact | Sentence segmentation error in the dataset | 1 (2%; 0–10%) |
+
+All three reviewers agreed on 43 of 50 cases, and every other case had a two-to-one majority (Fleiss'
+kappa 0.81, bootstrap 95% CI 0.70–0.92). The mean predicted probability is 0.78 for heading-convention
+errors and 0.70 for model errors, so a confidence threshold would not separate them.
+
 Main findings (validation and test agree):
 - **Context matters more than model size.** Adding the neighbouring sentences and the position improves
   both models (+8.2 points for the logistic regression, +4.8 for PubMedBERT), and the logistic regression
@@ -184,12 +221,35 @@ Main findings (validation and test agree):
 - **Most errors are between BACKGROUND and OBJECTIVE** (61% of the best model's 2,035 validation errors
   and 57% of its 2,100 test errors). Abstracts use
   these two headings inconsistently: in the training split, 44.3% of abstracts contain OBJECTIVE but no
-  BACKGROUND, 37.0% BACKGROUND but no OBJECTIVE, and 18.5% both.
+  BACKGROUND, 37.0% BACKGROUND but no OBJECTIVE, and 18.5% both. In a three-reviewer review of 50 such
+  errors, two thirds followed the abstract's heading convention rather than reflecting a model mistake.
 - All models are well calibrated (ECE ≤ 0.03); PubMedBERT with context is slightly overconfident.
+- **The models do not rely on the numbers.** Replacing every number by "@" changes validation macro-F1 by
+  at most 0.0014 (all paired intervals include zero).
 
 ## Interface
 
-Optional (+2%); not built yet.
+**Public demo:** https://huggingface.co/spaces/Gabrielcabanilla/exsu500-rct-sentence-roles
+
+A Gradio app (`interface/app.py`) that runs our best model, the fine-tuned PubMedBERT with context. The
+user pastes the abstract of a randomised controlled trial. The app removes section headings, splits the
+text into sentences and builds the same input as in training (the sentence, paired with "sentence *i* of *n*
+. previous: … next: …"). For each sentence it returns:
+
+- the predicted role and its probability (confidence), the runner-up role, and a flag when the confidence
+  is below 60%;
+- the words that most supported the prediction, from a gradient × input saliency map, and the probability
+  of every role for any sentence the user selects;
+- a reminder of the model's calibration (ECE 0.028 on validation) and of its main source of error
+  (BACKGROUND vs. OBJECTIVE), with the result of the error analysis.
+
+A notice that the app is a course prototype for research and educational purposes, not a medical device
+and not for clinical use, stays visible at all times. Empty, very long or non-abstract input is handled
+without crashing (the app uses at most 12,000 characters and 60 sentences). The example abstracts in the
+app are fictional. `07_deploy_interface` uploads `interface/` and the model saved by `03c_pubmedbert` from
+Google Drive to a public Hugging Face Space on CPU basic hardware (since mid-2026, Hugging Face requires a
+PRO account to host Gradio Spaces). After a long period without visits the Space can take about a minute
+to wake up.
 
 ## Limitations
 
